@@ -9,7 +9,7 @@ services:
       - POSTGRES_USER=user
       - POSTGRES_PASSWORD=password
     ports:
-      - 5432:5432 # ローカル側のポート番号:コンテナ側のポート番号
+      - 5532:5432 # ローカル側のポート番号:コンテナ側のポート番号
     # ボリューム（永続的に保存したいデータ）
     # * 保存したいディレクトリをマウントする方法
     #   「- ローカル側の同期させたいディレクトリ:コンテナ側の同期させたいディレクトリ」
@@ -20,7 +20,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
     entrypoint: >
       sh -c "
-      psql -U $POSTGRES_USER -d postgres -c \"
+      psql -U $$POSTGRES_USER -d postgres -c \"
       SELECT pg_terminate_backend(pid)
       FROM pg_stat_activity
       WHERE datname = 'badranker_development' AND pid <> pg_backend_pid();
@@ -35,7 +35,7 @@ services:
     volumes:
       - ./api:/badranker
     ports:
-      - "3000:3000" # ローカル側のポート番号:コンテナ側のポート番号
+      - "3100:3000" # ローカル側のポート番号:コンテナ側のポート番号
     depends_on:
       - db
     stdin_open: true
@@ -47,8 +47,10 @@ services:
     # command: bash -c "cd badranker && npm run dev"
     volumes:
       - ./web:/var/www/html
+      # ホスト側に存在しない(gitignore対象)node_modulesが上書きされないよう、匿名ボリュームで保護する
+      - /var/www/html/badranker/node_modules
     ports:
-      - "3001:3000" # ローカル側のポート番号:コンテナ側のポート番号
+      - "3101:3000" # ローカル側のポート番号:コンテナ側のポート番号
     tty: true
 
 volumes:

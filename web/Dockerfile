@@ -12,7 +12,6 @@ WORKDIR /var/www/html
 RUN apk add --update \
     bash \
     curl
-RUN npm update -g npm
 
 # アプリケーションのソースコードをコピー
 COPY . .
